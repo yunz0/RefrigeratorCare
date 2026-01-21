@@ -16,7 +16,7 @@
         android:theme="@style/Theme.RefrigeratorCare">
 
         <activity
-            android:name=".MainActivity"
+            android:name=".ActivityAdd"
             android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
