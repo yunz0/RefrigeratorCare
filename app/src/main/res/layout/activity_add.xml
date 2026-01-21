@@ -21,7 +21,7 @@
         android:text="상품명 (바코드)"
         android:layout_marginTop="16dp" />
     <EditText
-        android:id="@+id/edtProductName"
+        android:id="@+id/edt_name"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:hint="바코드를 비추면 입력됩니다" />
@@ -32,14 +32,14 @@
         android:text="유통기한"
         android:layout_marginTop="12dp" />
     <EditText
-        android:id="@+id/edtExpiryDate"
+        android:id="@+id/edt_expiry_date"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:hint="날짜를 비추면 입력됩니다"
         android:inputType="date" />
 
     <Button
-        android:id="@+id/btnRegister"
+        android:id="@+id/btn_save"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="20dp"

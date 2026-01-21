@@ -4,11 +4,11 @@ plugins {
 }
 
 android {
-    namespace = "com.example.mlkittest"
+    namespace = "com.example.refrigeratorcare"
     compileSdk = 36
 
     defaultConfig {
-        applicationId = "com.example.mlkittest"
+        applicationId = "com.example.refrigeratorcare"
         minSdk = 24
         targetSdk = 36
         versionCode = 1
