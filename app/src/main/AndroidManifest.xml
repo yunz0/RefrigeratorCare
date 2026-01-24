@@ -2,6 +2,7 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
 
+    <uses-permission android:name="android.permission.VIBRATE" />
     <uses-permission android:name="android.permission.CAMERA" />
     <uses-feature android:name="android.hardware.camera" />
 
@@ -16,7 +17,7 @@
         android:theme="@style/Theme.RefrigeratorCare">
 
         <activity
-            android:name=".ActivityAdd"
+            android:name=".ActivitySplash"
             android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
@@ -24,6 +25,9 @@
             </intent-filter>
         </activity>
 
-    </application>
+        <activity
+            android:name=".ActivityAdd"
+            android:exported="false" />
 
+    </application>
 </manifest>
