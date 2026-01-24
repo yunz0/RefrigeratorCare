@@ -238,6 +238,7 @@ class ActivityAdd : AppCompatActivity() {
             // 2. 월/일 범위 제한
             if (month !in 1..12 || day !in 1..31) return null
 
+            // 날짜 포맷팅: yyyy.MM.dd 형식
             return "%04d.%02d.%02d".format(year, month, day)
         } catch (e: Exception) {
             return null
