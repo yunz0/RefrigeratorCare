@@ -32,14 +32,14 @@
         android:gravity="center"
         android:paddingTop="6dp"
         android:paddingBottom="6dp"
-        android:text="화면 중앙에 상품을 맞춰주세요"
+        android:text="화면 중앙에 상품 정보를 맞춰주세요"
         android:textColor="@android:color/black"
         android:textSize="13sp" />
 
     <androidx.camera.view.PreviewView
         android:id="@+id/viewFinder"
         android:layout_width="match_parent"
-        android:layout_height="232dp"
+        android:layout_height="300dp"
         android:layout_marginStart="16dp"
         android:layout_marginEnd="16dp"
         android:layout_marginBottom="10dp"

@@ -23,7 +23,7 @@ import java.util.concurrent.Executors
 /**
  * 상품 등록 화면: 바코드 스캔으로 상품 정보를, OCR로 유통기한을 자동 입력함
  */
-class ActivityAdd : AppCompatActivity() { // 파일명에 맞춰 클래스명 변경
+class ActivityAdd : AppCompatActivity() {
 
     // UI 요소 선언
     private lateinit var viewFinder: PreviewView
@@ -37,7 +37,7 @@ class ActivityAdd : AppCompatActivity() { // 파일명에 맞춰 클래스명 �
     // ML Kit 인식기 초기화
     // 1. 한글 인식이 가능한 텍스트 인식기 (유통기한용)
     private val textRecognizer = TextRecognition.getClient(KoreanTextRecognizerOptions.Builder().build())
-    // 2. 범용 바코드 스캐너 (상품명/바코드 번호용)
+    // 2. 바코드 스캐너
     private val barcodeScanner = BarcodeScanning.getClient()
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -66,7 +66,7 @@ class ActivityAdd : AppCompatActivity() { // 파일명에 맞춰 클래스명 �
             if (name.isNotEmpty() && date.isNotEmpty()) {
                 // 저장 성공 토스트 (향후 이곳에 DB 저장 로직 추가 예정)
                 Toast.makeText(this, "등록 성공: $name / $date", Toast.LENGTH_SHORT).show()
-                finish() // 등록 후 화면 닫기
+                finish() // 저장 후  등록 화면 닫기
             } else {
                 Toast.makeText(this, "상품명과 유통기한을 모두 입력해주세요.", Toast.LENGTH_SHORT).show()
             }
@@ -121,14 +121,17 @@ class ActivityAdd : AppCompatActivity() { // 파일명에 맞춰 클래스명 �
             return
         }
 
-        // 1. ROI (관심 영역) 설정 - 이미지 해상도 기준 중앙 영역
+        // 카메라 프레임의 실제 해상도
         val width = imageProxy.width
         val height = imageProxy.height
+
+        // [ROI 설정] 프레임 내에서도 '중앙 박스' 안의 글자만 읽음
+        // 가로 15%~85% (중앙 70%), 세로 30%~70% (중앙 40%) 영역
         val roiRect = android.graphics.Rect(
             (width * 0.15).toInt(),
-            (height * 0.3).toInt(),
+            (height * 0.30).toInt(),
             (width * 0.85).toInt(),
-            (height * 0.7).toInt()
+            (height * 0.70).toInt()
         )
 
         val image = InputImage.fromMediaImage(mediaImage, imageProxy.imageInfo.rotationDegrees)
@@ -177,7 +180,6 @@ class ActivityAdd : AppCompatActivity() { // 파일명에 맞춰 클래스명 �
                                 // D. 최종 입력: 비어있을 때만 입력
                                 if (edt_expiry_date.text.isEmpty()) {
                                     edt_expiry_date.setText(standardDate)
-                                    // 여기에 진동 피드백(Vibrate)을 넣으면 UX가 좋아집니다.
                                 }
                             }
                             return@addOnSuccessListener // 성공하면 해당 프레임 분석 종료
