@@ -28,7 +28,9 @@ class ActivityAdd : AppCompatActivity() {
     // UI 요소 선언
     private lateinit var viewFinder: PreviewView
     private lateinit var edt_name: EditText
+    private lateinit var edt_num: EditText
     private lateinit var edt_expiry_date: EditText
+    private lateinit var btn_back: Button
     private lateinit var btn_save: Button
 
     // 카메라 분석을 비동기로 처리하기 위한 스레드 풀
@@ -47,32 +49,44 @@ class ActivityAdd : AppCompatActivity() {
         // XML의 뷰들과 코드 연결
         viewFinder = findViewById(R.id.viewFinder)
         edt_name = findViewById(R.id.edt_name)
+        edt_num = findViewById(R.id.edt_num) // 수량 EditText
         edt_expiry_date = findViewById(R.id.edt_expiry_date)
+        btn_back = findViewById(R.id.btn_back)
         btn_save = findViewById(R.id.btn_save)
 
-        // 1. 카메라 권한 확인
+        // 1. 카메라 권한 확인 및 실행 로직 (기존 유지)
         if (allPermissionsGranted()) {
             startCamera()
         } else {
-            // 권한이 없으면 사용자에게 요청 (requestCode: 10)
             ActivityCompat.requestPermissions(this, REQUIRED_PERMISSIONS, 10)
         }
 
-        // 저장 버튼: 현재 입력된 상품명과 날짜를 확인하고 저장 로직으로 연결
-        btn_save.setOnClickListener {
-            val name = edt_name.text.toString()
-            val date = edt_expiry_date.text.toString()
+        // 2. [취소 버튼] 클릭 시 메인 화면으로 돌아감
+        btn_back.setOnClickListener {
+            // 현재 화면을 닫으면 스택 구조상 이전 화면(MainActivity)으로 돌아감.
+            finish()
+        }
 
-            if (name.isNotEmpty() && date.isNotEmpty()) {
-                // 저장 성공 토스트 (향후 이곳에 DB 저장 로직 추가 예정)
-                Toast.makeText(this, "등록 성공: $name / $date", Toast.LENGTH_SHORT).show()
-                finish() // 저장 후  등록 화면 닫기
+        // 3. [저장 버튼] 클릭 시
+        btn_save.setOnClickListener {
+            val name = edt_name.text.toString().trim()
+            val num = edt_num.text.toString().trim() // 수량 값 가져오기
+            val date = edt_expiry_date.text.toString().trim()
+
+            if (name.isNotEmpty() && num.isNotEmpty() && date.isNotEmpty()) {
+
+                // ** DB 연결 **
+                // val result = dbHelper.addProduct(name, num, date)
+
+                // 확인용 토스트 메시지
+                Toast.makeText(this, "등록 성공: ${name}(${num}개) / 유통기한: ${date}", Toast.LENGTH_SHORT).show()
+
+                finish()
             } else {
-                Toast.makeText(this, "상품명과 유통기한을 모두 입력해주세요.", Toast.LENGTH_SHORT).show()
+                Toast.makeText(this, "모든 정보를 입력해주세요.", Toast.LENGTH_SHORT).show()
             }
         }
 
-        // 싱글 스레드 익스큐터 생성 (이미지 분석이 메인 스레드를 방해하지 않게 함)
         cameraExecutor = Executors.newSingleThreadExecutor()
     }
 
@@ -229,7 +243,6 @@ class ActivityAdd : AppCompatActivity() {
             return null
         }
     }
-
 
     // 권한 확인 함수
     private fun allPermissionsGranted() = REQUIRED_PERMISSIONS.all {

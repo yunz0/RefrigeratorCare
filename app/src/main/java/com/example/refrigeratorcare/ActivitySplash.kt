@@ -13,7 +13,7 @@ class ActivitySplash : AppCompatActivity() {
 
         // 1.5초(1500ms)만 대기하고 바로 등록 화면으로 이동
         Handler(Looper.getMainLooper()).postDelayed({
-            // 목적지를 ActivityAdd로
+            // 목적지를 ActivityAdd로 ** 테스트용. 수정 필요함 **
             val intent = Intent(this@ActivitySplash, ActivityAdd::class.java)
             startActivity(intent)
 
