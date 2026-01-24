@@ -1,6 +1,10 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
     <!-- Base application theme. -->
+<<<<<<< HEAD
     <style name="Base.Theme.Refrigeratorcare" parent="Theme.Material3.DayNight.NoActionBar">
+=======
+    <style name="Base.Theme.RefrigeratorCare" parent="Theme.Material3.DayNight.NoActionBar">
+>>>>>>> 768cbef253ad3534cd6958ff1bca0f9a616aac6f
         <!-- Customize your dark theme here. -->
         <!-- <item name="colorPrimary">@color/my_dark_primary</item> -->
     </style>

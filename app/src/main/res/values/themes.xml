@@ -1,9 +1,17 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
     <!-- Base application theme. -->
+<<<<<<< HEAD
     <style name="Base.Theme.Refrigeratorcare" parent="Theme.Material3.DayNight.NoActionBar">
+=======
+    <style name="Base.Theme.RefrigeratorCare" parent="Theme.Material3.DayNight.NoActionBar">
+>>>>>>> 768cbef253ad3534cd6958ff1bca0f9a616aac6f
         <!-- Customize your light theme here. -->
         <!-- <item name="colorPrimary">@color/my_light_primary</item> -->
     </style>
 
+<<<<<<< HEAD
     <style name="Theme.Refrigeratorcare" parent="Base.Theme.Refrigeratorcare" />
+=======
+    <style name="Theme.RefrigeratorCare" parent="Base.Theme.RefrigeratorCare" />
+>>>>>>> 768cbef253ad3534cd6958ff1bca0f9a616aac6f
 </resources>

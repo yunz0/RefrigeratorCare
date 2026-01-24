@@ -1,3 +1,7 @@
 <resources>
+<<<<<<< HEAD
     <string name="app_name">Refrigeratorcare</string>
+=======
+    <string name="app_name">RefrigeratorCare</string>
+>>>>>>> 768cbef253ad3534cd6958ff1bca0f9a616aac6f
 </resources>
