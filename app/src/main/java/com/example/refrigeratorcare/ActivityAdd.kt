@@ -58,7 +58,7 @@ class ActivityAdd : AppCompatActivity() { // 파일명에 맞춰 클래스명 �
             ActivityCompat.requestPermissions(this, REQUIRED_PERMISSIONS, 10)
         }
 
-        // 등록 버튼: 현재 입력된 상품명과 날짜를 확인하고 저장 로직으로 연결
+        // 저장 버튼: 현재 입력된 상품명과 날짜를 확인하고 저장 로직으로 연결
         btn_save.setOnClickListener {
             val name = edt_name.text.toString()
             val date = edt_expiry_date.text.toString()
@@ -114,69 +114,120 @@ class ActivityAdd : AppCompatActivity() { // 파일명에 맞춰 클래스명 �
         }, ContextCompat.getMainExecutor(this))
     }
 
-    /**
-     * 분석기 로직: 카메라 프레임에서 바코드와 텍스트를 찾아냄
-     */
     @androidx.annotation.OptIn(ExperimentalGetImage::class)
     private fun processImageProxy(imageProxy: ImageProxy) {
-        val mediaImage = imageProxy.image ?: return
-        // 이미지 회전 정보 등을 포함하여 ML Kit용 InputImage 생성
+        val mediaImage = imageProxy.image ?: run {
+            imageProxy.close()
+            return
+        }
+
+        // 1. ROI (관심 영역) 설정 - 이미지 해상도 기준 중앙 영역
+        val width = imageProxy.width
+        val height = imageProxy.height
+        val roiRect = android.graphics.Rect(
+            (width * 0.15).toInt(),
+            (height * 0.3).toInt(),
+            (width * 0.85).toInt(),
+            (height * 0.7).toInt()
+        )
+
         val image = InputImage.fromMediaImage(mediaImage, imageProxy.imageInfo.rotationDegrees)
+        val barcodeTask = barcodeScanner.process(image)
+        val textTask = textRecognizer.process(image)
 
-        // --- 분석 1. 바코드 (상품명 자동입력) ---
-        barcodeScanner.process(image)
-            .addOnSuccessListener { barcodes ->
-                for (barcode in barcodes) {
-                    val barcodeValue = barcode.rawValue ?: ""
-                    // 값이 존재하고 아직 입력창이 비어있을 때만 입력
-                    if (barcodeValue.isNotEmpty() && edt_name.text.isEmpty()) {
-                        runOnUiThread {
-                            edt_name.setText(barcodeValue)
+        // 두 작업이 모두 끝나야 프레임을 닫음
+        com.google.android.gms.tasks.Tasks.whenAllComplete(barcodeTask, textTask)
+            .addOnCompleteListener { imageProxy.close() }
+
+        // --- [분석 1] 바코드 처리 ---
+        barcodeTask.addOnSuccessListener { barcodes ->
+            for (barcode in barcodes) {
+                val barcodeValue = barcode.rawValue ?: continue
+                if (barcodeValue.isNotEmpty()) {
+                    runOnUiThread {
+                        if (edt_name.text.isEmpty()) edt_name.setText(barcodeValue)
+                    }
+                }
+            }
+        }
+
+        // --- [분석 2] 유통기한 정밀 감별 처리 ---
+        textTask.addOnSuccessListener { visionText ->
+            for (block in visionText.textBlocks) {
+                for (line in block.lines) {
+                    // A. ROI 영역 체크: 중앙 박스 안에 들어온 텍스트인가?
+                    val lineBox = line.boundingBox ?: continue
+                    if (!android.graphics.Rect.intersects(roiRect, lineBox)) continue
+
+                    val originalText = line.text.uppercase().replace(" ", "")
+
+                    // B. 제외 키워드 필터링: 제조번호, 전화번호 등 노이즈 제거
+                    if (originalText.contains("제조") || originalText.contains("LOT") ||
+                        originalText.contains("TEL") || originalText.contains("고객")) continue
+
+                    // C. 강력한 정규식: 앞뒤에 숫자가 없는 순수한 6/8자리 혹은 구분자가 있는 날짜만 추출
+                    val datePattern = Regex("""(?<!\d)(\d{8})(?!\d)|(?<!\d)(\d{6})(?!\d)|(\d{4}[.\-/]\d{2}[.\-/]\d{2})|(\d{2}[.\-/]\d{2}[.\-/]\d{2})""")
+                    val match = datePattern.find(originalText)
+
+                    match?.let {
+                        val standardDate = convertToStandardDate(it.value)
+
+                        if (standardDate != null) {
+                            runOnUiThread {
+                                // D. 최종 입력: 비어있을 때만 입력
+                                if (edt_expiry_date.text.isEmpty()) {
+                                    edt_expiry_date.setText(standardDate)
+                                    // 여기에 진동 피드백(Vibrate)을 넣으면 UX가 좋아집니다.
+                                }
+                            }
+                            return@addOnSuccessListener // 성공하면 해당 프레임 분석 종료
                         }
                     }
                 }
             }
-
-        // --- 분석 2. 텍스트 인식 (유통기한 자동입력) ---
-        textRecognizer.process(image)
-            .addOnSuccessListener { visionText ->
-                // 공백 제거 후 연속된 숫자 패턴 찾기
-                val resultText = visionText.text.replace(" ", "")
-
-                // 정규식: YYYYMMDD, YYMMDD, YYYY.MM.DD 등 다양한 날짜 형식 대응
-                val datePattern = Regex("""(\d{4}[.\-/]\d{2}[.\-/]\d{2})|(\d{2}[.\-/]\d{2}[.\-/]\d{2})|(\d{8})|(\d{6})""")
-                val match = datePattern.find(resultText)
-
-                match?.let {
-                    // 찾은 날짜를 표준 형식(YYYY-MM-DD)으로 변환
-                    val standardDate = convertToStandardDate(it.value)
-                    if (standardDate != null && edt_expiry_date.text.isEmpty()) {
-                        runOnUiThread {
-                            edt_expiry_date.setText(standardDate)
-                        }
-                    }
-                }
-            }
-            .addOnCompleteListener {
-                // 중요: 분석이 끝나면 imageProxy를 닫아야 다음 프레임이 들어옴
-                imageProxy.close()
-            }
+        }
     }
 
     /**
-     * 날짜 문자열 정제: 8자리 혹은 6자리 숫자를 YYYY-MM-DD로 통일
+     * 날짜 유효성 및 현실성 검증 로직
      */
-    private fun convertToStandardDate(rawDate: String): String? {
-        // 숫자만 추출
-        val digits = rawDate.filter { it.isDigit() }
-        return try {
+    private fun convertToStandardDate(input: String): String? {
+        val digits = input.replace(Regex("[^0-9]"), "")
+        val year: Int
+        val month: Int
+        val day: Int
+
+        try {
             when (digits.length) {
-                8 -> "${digits.substring(0, 4)}-${digits.substring(4, 6)}-${digits.substring(6, 8)}"
-                6 -> "20${digits.substring(0, 2)}-${digits.substring(2, 4)}-${digits.substring(4, 6)}"
-                else -> null
+                8 -> {
+                    year = digits.substring(0, 4).toInt()
+                    month = digits.substring(4, 6).toInt()
+                    day = digits.substring(6, 8).toInt()
+                }
+                6 -> {
+                    // 2000년대라고 가정 (예: 260125 -> 2026)
+                    year = 2000 + digits.substring(0, 2).toInt()
+                    month = digits.substring(2, 4).toInt()
+                    day = digits.substring(4, 6).toInt()
+                }
+                else -> return null
             }
-        } catch (e: Exception) { null }
+
+            // --- 현실성 체크 (Sanity Check) ---
+            val currentYear = java.util.Calendar.getInstance().get(java.util.Calendar.YEAR)
+
+            // 1. 연도 제한: 현재 기준 -2년부터 미래 15년까지만 허용 (예: 2024~2041)
+            if (year !in (currentYear - 2)..(currentYear + 15)) return null
+
+            // 2. 월/일 범위 제한
+            if (month !in 1..12 || day !in 1..31) return null
+
+            return "%04d-%02d-%02d".format(year, month, day)
+        } catch (e: Exception) {
+            return null
+        }
     }
+
 
     // 권한 확인 함수
     private fun allPermissionsGranted() = REQUIRED_PERMISSIONS.all {
