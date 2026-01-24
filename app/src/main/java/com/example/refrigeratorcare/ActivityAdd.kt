@@ -75,11 +75,11 @@ class ActivityAdd : AppCompatActivity() {
 
             if (name.isNotEmpty() && num.isNotEmpty() && date.isNotEmpty()) {
 
-                // ** DB 연결 **
+                //TODO ** DB 연결 **
                 // val result = dbHelper.addProduct(name, num, date)
 
-                // 확인용 토스트 메시지
-                Toast.makeText(this, "등록 성공: ${name}(${num}개) / 유통기한: ${date}", Toast.LENGTH_SHORT).show()
+                // 확인용 토스트 메시지 (상품명, 수량, 유통기한, 디데이 출력)
+                Toast.makeText(this, "등록 성공: ${name}(${num}개) / 유통기한: ${date} /${DateUtils.calculateDday(date)}", Toast.LENGTH_SHORT).show()
 
                 finish()
             } else {
@@ -238,7 +238,7 @@ class ActivityAdd : AppCompatActivity() {
             // 2. 월/일 범위 제한
             if (month !in 1..12 || day !in 1..31) return null
 
-            return "%04d-%02d-%02d".format(year, month, day)
+            return "%04d.%02d.%02d".format(year, month, day)
         } catch (e: Exception) {
             return null
         }
