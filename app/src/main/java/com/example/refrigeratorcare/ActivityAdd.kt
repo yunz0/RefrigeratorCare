@@ -47,6 +47,8 @@ class ActivityAdd : AppCompatActivity() {
     // 카메라 분석을 비동기로 처리하기 위한 스레드 풀
     private lateinit var cameraExecutor: ExecutorService
 
+    private var isApiLoading = false // [추가] API 호출 중인지 확인하는 플래그
+
     // ML Kit 인식기 초기화
     // 1. 한글 인식이 가능한 텍스트 인식기 (유통기한용)
     private val textRecognizer = TextRecognition.getClient(KoreanTextRecognizerOptions.Builder().build())
@@ -182,20 +184,23 @@ class ActivityAdd : AppCompatActivity() {
 
         // --- [분석 1] 바코드 처리 ---
         barcodeTask.addOnSuccessListener { barcodes ->
+            if (isApiLoading) return@addOnSuccessListener
+
             for (barcode in barcodes) {
-                val barcodeValue = barcode.rawValue ?: continue
+                val barcodeValue = barcode.rawValue?.trim() ?: continue
 
                 if (barcodeValue.isNotEmpty()) {
-                    // 이미 상품명이 입력되어 있다면 중복 호출 방지
-                    if (edt_name.text.isEmpty()) {
-                        runOnUiThread {
-                            // 1. 우선 사용자에게 '찾는 중'임을 알림 (선택 사항)
-                            edt_name.setText("상품 정보를 가져오는 중...")
+                    // 인식된 바코드 번호를 즉시 토스트로 출력! TODO 테스트 후 지우기
+                    runOnUiThread {
+                        Toast.makeText(this@ActivityAdd, "인식된 바코드: $barcodeValue", Toast.LENGTH_SHORT).show()
+                    }
 
-                            // 2. API 호출 함수 실행 (바코드를 상품명으로 변환)
+                    if (edt_name.text.isEmpty() || edt_name.text.toString().contains("중")) {
+                        isApiLoading = true
+                        runOnUiThread {
+                            edt_name.setText("상품 정보를 가져오는 중...")
                             fetchProductName(barcodeValue)
                         }
-                        // 하나의 바코드만 처리하면 되므로 반복문 탈출
                         break
                     }
                 }
@@ -249,25 +254,37 @@ class ActivityAdd : AppCompatActivity() {
             .build()
 
         val service = retrofit.create(FoodApiService::class.java)
-        val apiKey = "6905946c5e234e6a9f76" // TODO 본인의 인증키 입력
+        val apiKey = "6905946c5e234e6a9f76"
 
-        service.getProductByBarcode(key = apiKey, barcode = barcode)
-            .enqueue(object : Callback<FoodApiResponse> {
-                override fun onResponse(call: Call<FoodApiResponse>, response: Response<FoodApiResponse>) {
-                    if (response.isSuccessful) {
-                        val productInfo = response.body()?.C005?.row?.get(0)
-                        productInfo?.let {
-                            // 제품명을 입력창에 자동 입력!
-                            edt_name.setText(it.PRDLST_NM)
+        // 서버가 원하는 규격대로 주소를 직접 만든다.
+        val fullUrl = "http://openapi.foodsafetykorea.go.kr/api/$apiKey/C005/json/1/1/BAR_CD=$barcode"
+
+        Log.d("API_CHECK_URL", "보내는 전체 주소: $fullUrl")
+
+        service.getProductByUrl(fullUrl).enqueue(object : Callback<FoodApiResponse> {
+            override fun onResponse(call: Call<FoodApiResponse>, response: Response<FoodApiResponse>) {
+                isApiLoading = false
+
+                if (response.isSuccessful) {
+                    val productInfo = response.body()?.C005?.row?.get(0)
+                    runOnUiThread {
+                        if (productInfo != null) {
+                            // 드디어 신라면이 들어오는 순간!
+                            edt_name.setText(productInfo.PRDLST_NM)
+                        } else {
+                            edt_name.setText("등록되지 않은 바코드")
                         }
                     }
                 }
+            }
 
-                override fun onFailure(call: Call<FoodApiResponse>, t: Throwable) {
-                    Log.e("API_ERROR", t.message ?: "알 수 없는 에러")
-                }
-            })
+            override fun onFailure(call: Call<FoodApiResponse>, t: Throwable) {
+                isApiLoading = false
+                runOnUiThread { edt_name.setText("연동 실패") }
+            }
+        })
     }
+
 
     /**
      * 날짜 유효성 및 현실성 검증 로직
