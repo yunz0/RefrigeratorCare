@@ -190,10 +190,6 @@ class ActivityAdd : AppCompatActivity() {
                 val barcodeValue = barcode.rawValue?.trim() ?: continue
 
                 if (barcodeValue.isNotEmpty()) {
-                    // 인식된 바코드 번호를 즉시 토스트로 출력! TODO 테스트 후 지우기
-                    runOnUiThread {
-                        Toast.makeText(this@ActivityAdd, "인식된 바코드: $barcodeValue", Toast.LENGTH_SHORT).show()
-                    }
 
                     if (edt_name.text.isEmpty() || edt_name.text.toString().contains("중")) {
                         isApiLoading = true
