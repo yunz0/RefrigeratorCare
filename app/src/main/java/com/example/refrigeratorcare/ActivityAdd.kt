@@ -1,5 +1,6 @@
 package com.example.refrigeratorcare
 
+import FoodApiResponse
 import android.Manifest
 import android.content.pm.PackageManager
 import android.os.Bundle
@@ -21,7 +22,11 @@ import java.util.concurrent.ExecutorService
 import java.util.concurrent.Executors
 import com.example.refrigeratorcare.util.DateUtils
 import com.example.refrigeratorcare.data.ProductDBHelper
-
+import retrofit2.Call
+import retrofit2.Callback
+import retrofit2.Response
+import retrofit2.Retrofit
+import retrofit2.converter.gson.GsonConverterFactory
 
 
 /**
@@ -41,6 +46,8 @@ class ActivityAdd : AppCompatActivity() {
 
     // 카메라 분석을 비동기로 처리하기 위한 스레드 풀
     private lateinit var cameraExecutor: ExecutorService
+
+    private var isApiLoading = false // [추가] API 호출 중인지 확인하는 플래그
 
     // ML Kit 인식기 초기화
     // 1. 한글 인식이 가능한 텍스트 인식기 (유통기한용)
@@ -184,11 +191,20 @@ class ActivityAdd : AppCompatActivity() {
 
         // --- [분석 1] 바코드 처리 ---
         barcodeTask.addOnSuccessListener { barcodes ->
+            if (isApiLoading) return@addOnSuccessListener
+
             for (barcode in barcodes) {
-                val barcodeValue = barcode.rawValue ?: continue
+                val barcodeValue = barcode.rawValue?.trim() ?: continue
+
                 if (barcodeValue.isNotEmpty()) {
-                    runOnUiThread {
-                        if (edt_name.text.isEmpty()) edt_name.setText(barcodeValue)
+
+                    if (edt_name.text.isEmpty() || edt_name.text.toString().contains("중")) {
+                        isApiLoading = true
+                        runOnUiThread {
+                            edt_name.setText("상품 정보를 가져오는 중...")
+                            fetchProductName(barcodeValue)
+                        }
+                        break
                     }
                 }
             }
@@ -229,6 +245,49 @@ class ActivityAdd : AppCompatActivity() {
             }
         }
     }
+
+    /**
+     * 식품안전나라 API를 호출하여 바코드 번호에 해당하는 제품명을 가져옴
+     * @param barcode 스캔된 바코드 문자열
+     */
+    private fun fetchProductName(barcode: String) {
+        val retrofit = Retrofit.Builder()
+            .baseUrl("http://openapi.foodsafetykorea.go.kr/")
+            .addConverterFactory(GsonConverterFactory.create())
+            .build()
+
+        val service = retrofit.create(FoodApiService::class.java)
+        val apiKey = "6905946c5e234e6a9f76"
+
+        // 서버가 원하는 규격대로 주소를 직접 만든다.
+        val fullUrl = "http://openapi.foodsafetykorea.go.kr/api/$apiKey/C005/json/1/1/BAR_CD=$barcode"
+
+        Log.d("API_CHECK_URL", "보내는 전체 주소: $fullUrl")
+
+        service.getProductByUrl(fullUrl).enqueue(object : Callback<FoodApiResponse> {
+            override fun onResponse(call: Call<FoodApiResponse>, response: Response<FoodApiResponse>) {
+                isApiLoading = false
+
+                if (response.isSuccessful) {
+                    val productInfo = response.body()?.C005?.row?.get(0)
+                    runOnUiThread {
+                        if (productInfo != null) {
+                            // 드디어 신라면이 들어오는 순간!
+                            edt_name.setText(productInfo.PRDLST_NM)
+                        } else {
+                            edt_name.setText("상품 찾기 실패! 직접 작성해 주세요")
+                        }
+                    }
+                }
+            }
+
+            override fun onFailure(call: Call<FoodApiResponse>, t: Throwable) {
+                isApiLoading = false
+                runOnUiThread { edt_name.setText("연동 실패") }
+            }
+        })
+    }
+
 
     /**
      * 날짜 유효성 및 현실성 검증 로직
