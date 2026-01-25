@@ -7,6 +7,8 @@ import android.widget.TextView
 import androidx.recyclerview.widget.RecyclerView
 import com.example.refrigeratorcare.Product
 import com.example.refrigeratorcare.R
+import com.example.refrigeratorcare.util.DateUtils
+
 
 class MyFridgeAdapter(
     private var itemList: List<Product>
@@ -31,7 +33,8 @@ class MyFridgeAdapter(
         holder.tvName.text = item.name
         holder.tvExpiryDate.text = item.expiryDate
         holder.tvNum.text = item.quantity.toString()
-        holder.tvDDay.text = "D-${item.dDay}"
+        holder.tvDDay.text = DateUtils.calculateDday(item.expiryDate)
+
     }
 
     override fun getItemCount(): Int = itemList.size

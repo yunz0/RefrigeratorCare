@@ -6,6 +6,7 @@ import android.widget.EditText
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import com.example.refrigeratorcare.data.ProductDBHelper
+import com.example.refrigeratorcare.util.DateUtils
 
 class ActivityDetail : AppCompatActivity() {
     private lateinit var dbHelper: ProductDBHelper
@@ -76,7 +77,7 @@ class ActivityDetail : AppCompatActivity() {
     }
 
     private fun bindProduct() {
-        edtDDay.setText("D+${product.dDay}")
+        edtDDay.setText(DateUtils.calculateDday(product.expiryDate))
         edtName.setText(product.name)
         edtExpiryDate.setText(product.expiryDate)
         edtNum.setText(product.quantity.toString())

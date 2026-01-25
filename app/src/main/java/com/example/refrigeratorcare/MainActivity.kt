@@ -33,6 +33,7 @@ class MainActivity : AppCompatActivity() {
 
         loadProducts()
 
+        // 검색
         edtSearch.addTextChangedListener { text ->
             val keyword = text.toString()
 
@@ -49,6 +50,7 @@ class MainActivity : AppCompatActivity() {
             adapter.updateList(filteredList)
         }
 
+        // 추가 화면
         btnAddProduct.setOnClickListener {
             startActivity(Intent(this, ActivityAdd::class.java))
         }

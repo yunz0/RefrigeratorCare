@@ -11,29 +11,26 @@ class ProductDBHelper(context: Context) :
 
     companion object {
         private const val DB_NAME = "refrigerator.db"
-        private const val DB_VERSION = 1
+        private const val DB_VERSION = 2
 
         private const val TABLE_PRODUCT = "product"
-
         private const val COL_ID = "id"
         private const val COL_NAME = "name"
         private const val COL_EXPIRY_DATE = "expiry_date"
         private const val COL_QUANTITY = "quantity"
-        private const val COL_D_DAY = "d_day"
     }
 
     override fun onCreate(db: SQLiteDatabase) {
-        val createTable = """
+        db.execSQL(
+            """
             CREATE TABLE $TABLE_PRODUCT (
                 $COL_ID INTEGER PRIMARY KEY AUTOINCREMENT,
                 $COL_NAME TEXT NOT NULL,
                 $COL_EXPIRY_DATE TEXT NOT NULL,
-                $COL_QUANTITY INTEGER NOT NULL,
-                $COL_D_DAY INTEGER NOT NULL
+                $COL_QUANTITY INTEGER NOT NULL
             )
-        """.trimIndent()
-
-        db.execSQL(createTable)
+            """.trimIndent()
+        )
     }
 
     override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
@@ -41,38 +38,35 @@ class ProductDBHelper(context: Context) :
         onCreate(db)
     }
 
-    // 추가
     fun insertProduct(product: Product) {
         val db = writableDatabase
         val values = ContentValues().apply {
             put(COL_NAME, product.name)
             put(COL_EXPIRY_DATE, product.expiryDate)
             put(COL_QUANTITY, product.quantity)
-            put(COL_D_DAY, product.dDay)
         }
         db.insert(TABLE_PRODUCT, null, values)
         db.close()
     }
 
-    // 전체 조회
     fun getAllProducts(): List<Product> {
         val list = mutableListOf<Product>()
         val db = readableDatabase
         val cursor = db.rawQuery(
-            "SELECT * FROM $TABLE_PRODUCT ORDER BY $COL_D_DAY ASC",
+            "SELECT * FROM $TABLE_PRODUCT",
             null
         )
 
         if (cursor.moveToFirst()) {
             do {
-                val product = Product(
-                    id = cursor.getInt(cursor.getColumnIndexOrThrow(COL_ID)),
-                    name = cursor.getString(cursor.getColumnIndexOrThrow(COL_NAME)),
-                    expiryDate = cursor.getString(cursor.getColumnIndexOrThrow(COL_EXPIRY_DATE)),
-                    quantity = cursor.getInt(cursor.getColumnIndexOrThrow(COL_QUANTITY)),
-                    dDay = cursor.getInt(cursor.getColumnIndexOrThrow(COL_D_DAY))
+                list.add(
+                    Product(
+                        id = cursor.getInt(cursor.getColumnIndexOrThrow(COL_ID)),
+                        name = cursor.getString(cursor.getColumnIndexOrThrow(COL_NAME)),
+                        expiryDate = cursor.getString(cursor.getColumnIndexOrThrow(COL_EXPIRY_DATE)),
+                        quantity = cursor.getInt(cursor.getColumnIndexOrThrow(COL_QUANTITY))
+                    )
                 )
-                list.add(product)
             } while (cursor.moveToNext())
         }
 
@@ -81,14 +75,12 @@ class ProductDBHelper(context: Context) :
         return list
     }
 
-    // 수정
     fun updateProduct(product: Product) {
         val db = writableDatabase
         val values = ContentValues().apply {
             put(COL_NAME, product.name)
             put(COL_EXPIRY_DATE, product.expiryDate)
             put(COL_QUANTITY, product.quantity)
-            put(COL_D_DAY, product.dDay)
         }
 
         db.update(
@@ -100,14 +92,36 @@ class ProductDBHelper(context: Context) :
         db.close()
     }
 
-    // 삭제
     fun deleteProduct(id: Int) {
         val db = writableDatabase
-        db.delete(
-            TABLE_PRODUCT,
-            "$COL_ID = ?",
-            arrayOf(id.toString())
-        )
+        db.delete(TABLE_PRODUCT, "$COL_ID = ?", arrayOf(id.toString()))
         db.close()
+    }
+
+    fun getProductById(id: Int): Product? {
+        val db = readableDatabase
+        val cursor = db.query(
+            TABLE_PRODUCT,
+            null,
+            "$COL_ID = ?",
+            arrayOf(id.toString()),
+            null,
+            null,
+            null
+        )
+
+        val product =
+            if (cursor.moveToFirst()) {
+                Product(
+                    id = cursor.getInt(cursor.getColumnIndexOrThrow(COL_ID)),
+                    name = cursor.getString(cursor.getColumnIndexOrThrow(COL_NAME)),
+                    expiryDate = cursor.getString(cursor.getColumnIndexOrThrow(COL_EXPIRY_DATE)),
+                    quantity = cursor.getInt(cursor.getColumnIndexOrThrow(COL_QUANTITY))
+                )
+            } else null
+
+        cursor.close()
+        db.close()
+        return product
     }
 }

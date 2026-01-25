@@ -6,8 +6,7 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.TextView
 import androidx.recyclerview.widget.RecyclerView
-
-// 불필요한 외부 private 함수/변수 선언들은 모두 제거했습니다.
+import com.example.refrigeratorcare.util.DateUtils
 
 class ProductAdapter(
     private var productList: List<Product>
@@ -29,18 +28,17 @@ class ProductAdapter(
     override fun onBindViewHolder(holder: ProductViewHolder, position: Int) {
         val product = productList[position]
 
-        // D-Day 표시 TODO 음수/양수에 따른 처리 로직 추가하기
-        holder.tvDDay.text = if (product.dDay >= 0) "D-${product.dDay}" else "D+${Math.abs(product.dDay)}"
+        //  디데이 계산
+        holder.tvDDay.text = DateUtils.calculateDday(product.expiryDate)
+
         holder.tvName.text = product.name
         holder.tvExpiryDate.text = product.expiryDate
         holder.tvNum.text = "${product.quantity}개"
 
-        // 아이템 클릭 시 상세 화면으로 이동
         holder.itemView.setOnClickListener {
-            val context = it.context
-            val intent = Intent(context, ActivityDetail::class.java)
+            val intent = Intent(it.context, ActivityDetail::class.java)
             intent.putExtra("product", product)
-            context.startActivity(intent)
+            it.context.startActivity(intent)
         }
     }
 

@@ -83,21 +83,15 @@ class ActivityAdd : AppCompatActivity() {
 
             if (name.isNotEmpty() && num.isNotEmpty() && date.isNotEmpty()) {
 
-                val dDayText = DateUtils.calculateDday(date)
-                val dDayInt = when {
-                    dDayText == "D-Day" -> 0
-                    dDayText.startsWith("D-") -> dDayText.replace("D-", "").toInt()
-                    else -> -1
-                }
+                val quantity = num.toInt()
 
                 val product = Product(
                     name = name,
                     expiryDate = date,
-                    quantity = num.toInt(),
-                    dDay = dDayInt
+                    quantity = quantity,
                 )
 
-                dbHelper.insertProduct(product)   // ⭐⭐⭐ 이 한 줄이 핵심
+                dbHelper.insertProduct(product)
 
                 Toast.makeText(
                     this,
