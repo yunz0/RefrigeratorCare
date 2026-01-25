@@ -268,7 +268,7 @@ class ActivityAdd : AppCompatActivity() {
                             // 드디어 신라면이 들어오는 순간!
                             edt_name.setText(productInfo.PRDLST_NM)
                         } else {
-                            edt_name.setText("등록되지 않은 바코드")
+                            edt_name.setText("등록되지 않은 바코드. 직접 입력해 주세요")
                         }
                     }
                 }
