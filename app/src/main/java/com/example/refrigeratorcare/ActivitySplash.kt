@@ -11,7 +11,7 @@ class ActivitySplash : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_splash)
 
-        // 상단바 숨기기 (스플래시는 전체 화면이 예쁘니까요!)
+        // 상단바 숨기기 (스플래시는 전z체 화면)
         supportActionBar?.hide()
 
         // 1.5초(1500ms) 대기 후 이동
