@@ -1,25 +1,23 @@
-package com.example.refrigeratorcare.ui.detail
+package com.example.refrigeratorcare
 
 import android.os.Bundle
 import android.view.View
-import android.widget.Button
 import android.widget.EditText
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
-import com.example.refrigeratorcare.Product
-import com.example.refrigeratorcare.R
+import com.example.refrigeratorcare.data.ProductDBHelper
 
 class ActivityDetail : AppCompatActivity() {
+    private lateinit var dbHelper: ProductDBHelper
 
     private lateinit var edtDDay: EditText
     private lateinit var edtName: EditText
     private lateinit var edtExpiryDate: EditText
     private lateinit var edtNum: EditText
 
-    private lateinit var btnBack: Button
-    private lateinit var btnUpdate: Button
-    private lateinit var btnDelete: Button
-    private lateinit var btnSave: Button
+    private lateinit var btnBack: View
+    private lateinit var btnDelete: View
+    private lateinit var btnSave: View
 
     private lateinit var product: Product
     private var isEditMode = false
@@ -28,21 +26,18 @@ class ActivityDetail : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_detail)
 
-        findViewById<View>(R.id.btn_back).setOnClickListener {
-            finish()
-        }
+        dbHelper = ProductDBHelper(this)
 
 
-        // view 연결
+        // view 연결 (XML에 실제 존재하는 id만)
+        btnBack = findViewById(R.id.btn_back)
+        btnDelete = findViewById(R.id.btn_delete)
+        btnSave = findViewById(R.id.btn_save)
+
         edtDDay = findViewById(R.id.edt_d_day)
         edtName = findViewById(R.id.edt_name)
         edtExpiryDate = findViewById(R.id.edt_expiry_date)
         edtNum = findViewById(R.id.edt_num)
-
-        btnBack = findViewById(R.id.btn_back)
-        btnUpdate = findViewById(R.id.btn_update)
-        btnDelete = findViewById(R.id.btn_delete)
-        btnSave = findViewById(R.id.btn_save)
 
         // 데이터 받기
         product = intent.getSerializableExtra("product") as Product
@@ -55,21 +50,23 @@ class ActivityDetail : AppCompatActivity() {
             finish()
         }
 
-        // 수정 버튼 → 수정 모드
-        btnUpdate.setOnClickListener {
-            setEditMode(true)
-        }
-
-        // 저장 버튼 → 수정 완료
+        // 저장 버튼
         btnSave.setOnClickListener {
-            val updatedProduct = product.copy(
-                name = edtName.text.toString(),
-                expiryDate = edtExpiryDate.text.toString(),
-                quantity = edtNum.text.toString().toInt()
-            )
+            if (!isEditMode) {
+                // 수정 모드
+                setEditMode(true)
+            } else {
+                // 수정 완료
+                val updatedProduct = product.copy(
+                    name = edtName.text.toString(),
+                    expiryDate = edtExpiryDate.text.toString(),
+                    quantity = edtNum.text.toString().toInt()
+                )
 
-            // TODO: 나중에 DB 반영
-            finish()
+                dbHelper.updateProduct(updatedProduct)
+                finish()
+
+            }
         }
 
         // 삭제 버튼
@@ -91,16 +88,13 @@ class ActivityDetail : AppCompatActivity() {
         edtName.isEnabled = enable
         edtExpiryDate.isEnabled = enable
         edtNum.isEnabled = enable
-
-        btnSave.visibility = if (enable) Button.VISIBLE else Button.GONE
-        btnUpdate.visibility = if (enable) Button.GONE else Button.VISIBLE
     }
 
     private fun showDeleteDialog() {
         AlertDialog.Builder(this)
             .setMessage("상품을 정말 삭제할까요?\n삭제 시 복구가 어려울 수 있습니다.")
             .setPositiveButton("네") { _, _ ->
-                // TODO: 나중에 DB 삭제
+                dbHelper.deleteProduct(product.id)
                 finish()
             }
             .setNegativeButton("아니요", null)
