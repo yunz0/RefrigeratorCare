@@ -19,11 +19,5 @@ dependencyResolutionManagement {
     }
 }
 
-<<<<<<< HEAD
-rootProject.name = "Refrigeratorcare"
-include(":app")
- 
-=======
 rootProject.name = "RefrigeratorCare"
 include(":app")
->>>>>>> 768cbef253ad3534cd6958ff1bca0f9a616aac6f

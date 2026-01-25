@@ -10,11 +10,7 @@
         android:label="@string/app_name"
         android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"
-<<<<<<< HEAD
-        android:theme="@style/Theme.Refrigeratorcare">
-=======
         android:theme="@style/Theme.RefrigeratorCare">
->>>>>>> 768cbef253ad3534cd6958ff1bca0f9a616aac6f
         <activity
             android:name=".MainActivity"
             android:exported="true">
