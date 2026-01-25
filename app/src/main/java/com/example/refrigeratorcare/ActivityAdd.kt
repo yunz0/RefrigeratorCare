@@ -25,7 +25,7 @@ import java.util.concurrent.Executors
  */
 class ActivityAdd : AppCompatActivity() {
 
-    // UI 요소 선언
+    // UI 요소 선언.
     private lateinit var viewFinder: PreviewView
     private lateinit var edt_name: EditText
     private lateinit var edt_num: EditText
