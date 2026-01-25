@@ -1,0 +1,49 @@
+package com.example.refrigeratorcare
+
+import android.content.Intent
+import android.view.LayoutInflater
+import android.view.View
+import android.view.ViewGroup
+import android.widget.TextView
+import androidx.recyclerview.widget.RecyclerView
+import com.example.refrigeratorcare.ui.detail.ActivityDetail
+
+class ProductAdapter(
+    private var productList: List<Product>
+) : RecyclerView.Adapter<ProductAdapter.ProductViewHolder>() {
+
+    inner class ProductViewHolder(view: View) : RecyclerView.ViewHolder(view) {
+        val tvDDay: TextView = view.findViewById(R.id.tv_d_day)
+        val tvName: TextView = view.findViewById(R.id.tv_name)
+        val tvExpiryDate: TextView = view.findViewById(R.id.tv_expiry_date)
+        val tvNum: TextView = view.findViewById(R.id.tv_num)
+    }
+
+    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ProductViewHolder {
+        val view = LayoutInflater.from(parent.context)
+            .inflate(R.layout.item_product, parent, false)
+        return ProductViewHolder(view)
+    }
+
+    override fun onBindViewHolder(holder: ProductViewHolder, position: Int) {
+        val product = productList[position]
+
+        holder.tvDDay.text = "D+${product.dDay}"
+        holder.tvName.text = product.name
+        holder.tvExpiryDate.text = product.expiryDate
+        holder.tvNum.text = "${product.quantity}개"
+
+        holder.itemView.setOnClickListener {
+            val intent = Intent(it.context, ActivityDetail::class.java)
+            intent.putExtra("product", product)
+            it.context.startActivity(intent)
+        }
+    }
+
+    override fun getItemCount(): Int = productList.size
+
+    fun updateList(newList: List<Product>) {
+        productList = newList
+        notifyDataSetChanged()
+    }
+}
