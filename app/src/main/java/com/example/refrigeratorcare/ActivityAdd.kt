@@ -19,6 +19,10 @@ import com.google.mlkit.vision.text.TextRecognition
 import com.google.mlkit.vision.text.korean.KoreanTextRecognizerOptions
 import java.util.concurrent.ExecutorService
 import java.util.concurrent.Executors
+import com.example.refrigeratorcare.util.DateUtils
+import com.example.refrigeratorcare.data.ProductDBHelper
+
+
 
 /**
  * 상품 등록 화면: 바코드 스캔으로 상품 정보를, OCR로 유통기한을 자동 입력함
@@ -32,6 +36,8 @@ class ActivityAdd : AppCompatActivity() {
     private lateinit var edt_expiry_date: EditText
     private lateinit var btn_back: Button
     private lateinit var btn_save: Button
+    private lateinit var dbHelper: ProductDBHelper
+
 
     // 카메라 분석을 비동기로 처리하기 위한 스레드 풀
     private lateinit var cameraExecutor: ExecutorService
@@ -53,6 +59,8 @@ class ActivityAdd : AppCompatActivity() {
         edt_expiry_date = findViewById(R.id.edt_expiry_date)
         btn_back = findViewById(R.id.btn_back)
         btn_save = findViewById(R.id.btn_save)
+        dbHelper = ProductDBHelper(this)
+
 
         // 1. 카메라 권한 확인 및 실행 로직 (기존 유지)
         if (allPermissionsGranted()) {
@@ -70,22 +78,39 @@ class ActivityAdd : AppCompatActivity() {
         // 3. [저장 버튼] 클릭 시
         btn_save.setOnClickListener {
             val name = edt_name.text.toString().trim()
-            val num = edt_num.text.toString().trim() // 수량 값 가져오기
+            val num = edt_num.text.toString().trim()
             val date = edt_expiry_date.text.toString().trim()
 
             if (name.isNotEmpty() && num.isNotEmpty() && date.isNotEmpty()) {
 
-                //TODO ** DB 연결 **
-                // val result = dbHelper.addProduct(name, num, date)
+                val dDayText = DateUtils.calculateDday(date)
+                val dDayInt = when {
+                    dDayText == "D-Day" -> 0
+                    dDayText.startsWith("D-") -> dDayText.replace("D-", "").toInt()
+                    else -> -1
+                }
 
-                // 확인용 토스트 메시지 (상품명, 수량, 유통기한, 디데이 출력)
-                Toast.makeText(this, "등록 성공: ${name}(${num}개) / 유통기한: ${date} /${DateUtils.calculateDday(date)}", Toast.LENGTH_SHORT).show()
+                val product = Product(
+                    name = name,
+                    expiryDate = date,
+                    quantity = num.toInt(),
+                    dDay = dDayInt
+                )
+
+                dbHelper.insertProduct(product)   // ⭐⭐⭐ 이 한 줄이 핵심
+
+                Toast.makeText(
+                    this,
+                    "등록 성공: $name (${num}개)",
+                    Toast.LENGTH_SHORT
+                ).show()
 
                 finish()
             } else {
                 Toast.makeText(this, "모든 정보를 입력해주세요.", Toast.LENGTH_SHORT).show()
             }
         }
+
 
         cameraExecutor = Executors.newSingleThreadExecutor()
     }
