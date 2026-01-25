@@ -11,13 +11,17 @@ class ActivitySplash : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_splash)
 
-        // 1.5초(1500ms)만 대기하고 바로 등록 화면으로 이동
+        // 상단바 숨기기 (스플래시는 전체 화면이 예쁘니까요!)
+        supportActionBar?.hide()
+
+        // 1.5초(1500ms) 대기 후 이동
         Handler(Looper.getMainLooper()).postDelayed({
-            // 목적지를 ActivityAdd로 ** 테스트용. 수정 필요함 **
-            val intent = Intent(this@ActivitySplash, ActivityAdd::class.java)
+            // 1. context를 이 클래스(this@ActivitySplash)로 수정
+            // 2. 목적지를 MainActivity로 수정
+            val intent = Intent(this@ActivitySplash, MainActivity::class.java)
             startActivity(intent)
 
-            // 스플래시 종료
+            // 스플래시 액티비티를 스택에서 제거 (뒤로가기 방지)
             finish()
         }, 1500)
     }
