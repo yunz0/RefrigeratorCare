@@ -6,27 +6,24 @@
     android:layout_height="match_parent"
     android:orientation="vertical"
     android:background="@android:color/white"
-    android:fitsSystemWindows="true">  <!--내용이 상단 바와 겹치치 않게-->
+    android:fitsSystemWindows="true"> <RelativeLayout
+    android:id="@+id/topBar"
+    android:layout_width="match_parent"
+    android:layout_height="52dp"
+    android:paddingStart="12dp"
+    android:paddingEnd="12dp"
+    android:gravity="center_vertical">
+    <TextView
+        android:id="@+id/tv_title"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_centerInParent="true"
+        android:text="상품 입력"
+        android:textStyle="bold"
+        android:textSize="16sp"
+        android:textColor="@android:color/black" />
+</RelativeLayout>
 
-    <RelativeLayout
-        android:id="@+id/topBar"
-        android:layout_width="match_parent"
-        android:layout_height="52dp"
-        android:paddingStart="12dp"
-        android:paddingEnd="12dp"
-        android:gravity="center_vertical">
-        <TextView
-            android:id="@+id/tv_title"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_centerInParent="true"
-            android:text="상품 입력"
-            android:textStyle="bold"
-            android:textSize="16sp"
-            android:textColor="@android:color/black" />
-    </RelativeLayout>
-
-    <!-- 안내 문구  -->
     <TextView
         android:id="@+id/tv_guide"
         android:layout_width="match_parent"
@@ -36,14 +33,14 @@
         android:textColor="@android:color/black"
         android:textSize="13sp" />
 
-    <!-- 카메라 미리보기 -->
     <androidx.camera.view.PreviewView
         android:id="@+id/viewFinder"
         android:layout_width="match_parent"
-        android:layout_height="335dp"
+        android:layout_height="0dp"
+        android:layout_weight="1"
         android:layout_marginStart="16dp"
         android:layout_marginEnd="16dp"
-        android:layout_marginBottom="10dp"
+        android:layout_marginBottom="15dp"
         android:background="@android:color/darker_gray" />
 
     <LinearLayout
