@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:id="@+id/add"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
     android:background="@android:color/white">
 
-    <!-- 상단 바 -->
     <RelativeLayout
         android:id="@+id/topBar"
         android:layout_width="match_parent"
@@ -14,7 +14,6 @@
         android:paddingStart="12dp"
         android:paddingEnd="12dp"
         android:gravity="center_vertical">
-
         <TextView
             android:id="@+id/tv_title"
             android:layout_width="wrap_content"
@@ -26,42 +25,23 @@
             android:textColor="@android:color/black" />
     </RelativeLayout>
 
-    <!-- 안내 문구 (패딩 축소) -->
     <TextView
         android:id="@+id/tv_guide"
         android:layout_width="match_parent"
         android:layout_height="49dp"
         android:gravity="center"
-        android:paddingTop="6dp"
-        android:paddingBottom="6dp"
         android:text="화면 중앙에 상품을 맞춰주세요"
         android:textColor="@android:color/black"
         android:textSize="13sp" />
 
-    <!-- 카메라 자리 (높이/마진 축소) -->
-    <FrameLayout
-        android:id="@+id/cameraContainer"
+    <androidx.camera.view.PreviewView
+        android:id="@+id/viewFinder"
         android:layout_width="match_parent"
         android:layout_height="232dp"
         android:layout_marginStart="16dp"
         android:layout_marginEnd="16dp"
         android:layout_marginBottom="10dp"
-        android:background="#D9D9D9">
-
-        <TextView
-            android:id="@+id/tv_cam_placeholder"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_gravity="center"
-            android:text="캠"
-            android:textColor="@android:color/black"
-            android:textSize="18sp"
-            android:textStyle="bold" />
-    </FrameLayout>
-
-    <!-- 입력 폼 (height 고정 제거) -->
-
-    <!-- 버튼 영역 (패딩/높이 줄이고, 가운데 스페이서 높이 0으로) -->
+        android:background="@android:color/darker_gray" />
 
     <LinearLayout
         android:id="@+id/form"
@@ -71,9 +51,8 @@
         android:paddingStart="16dp"
         android:paddingEnd="16dp">
 
-        <!-- 제품명 -->
         <TextView
-            android:id="@+id/edt_name"
+            android:id="@+id/tv_name_label"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:text="제품명"
@@ -92,12 +71,10 @@
             android:inputType="textPersonName"
             android:paddingStart="10dp"
             android:paddingEnd="10dp"
-            android:textColor="@android:color/black"
             android:textSize="14sp" />
 
-        <!-- 수량 -->
         <TextView
-            android:id="@+id/edt_num"
+            android:id="@+id/tv_num_label"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:text="수량"
@@ -116,12 +93,10 @@
             android:inputType="number"
             android:paddingStart="10dp"
             android:paddingEnd="10dp"
-            android:textColor="@android:color/black"
             android:textSize="14sp" />
 
-        <!-- 유통기한 -->
         <TextView
-            android:id="@+id/edt_expiry_date"
+            android:id="@+id/tv_expiry_label"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:text="유통기한"
@@ -140,7 +115,6 @@
             android:inputType="text"
             android:paddingStart="10dp"
             android:paddingEnd="10dp"
-            android:textColor="@android:color/black"
             android:textSize="14sp" />
     </LinearLayout>
 
@@ -151,28 +125,20 @@
         android:gravity="center_vertical"
         android:orientation="horizontal"
         android:paddingStart="16dp"
-        android:paddingTop="6dp"
-        android:paddingEnd="16dp"
-        android:paddingBottom="12dp">
-
+        android:paddingEnd="16dp">
         <Button
             android:id="@+id/btn_back"
             android:layout_width="80dp"
             android:layout_height="wrap_content"
-            android:text="취소"
-            android:textSize="13sp" />
-
+            android:text="취소" />
         <View
             android:layout_width="0dp"
             android:layout_height="0dp"
             android:layout_weight="1" />
-
         <Button
             android:id="@+id/btn_save"
             android:layout_width="80dp"
             android:layout_height="wrap_content"
-            android:text="저장"
-            android:textSize="13sp" />
+            android:text="저장" />
     </LinearLayout>
-
 </LinearLayout>
