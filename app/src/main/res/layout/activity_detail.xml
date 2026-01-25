@@ -21,8 +21,8 @@
     <TextView
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:text="닭가슴살 소시지"
-        android:textSize="16sp"
+        android:text=""
+        android:id="@+id/tv_name"
         android:textStyle="bold"
         app:layout_constraintStart_toEndOf="@id/btn_back"
         app:layout_constraintTop_toTopOf="@id/btn_back"
@@ -34,7 +34,7 @@
         android:id="@+id/edt_d_day"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:text="D+1"
+        android:text=""
         android:textSize="28sp"
         android:textStyle="bold"
         android:enabled="false"
@@ -131,7 +131,8 @@
             android:layout_height="wrap_content"
             android:layout_weight="1"
             android:layout_marginStart="8dp"
-            android:text="저장하기"/>
+            android:text="수정하기"/>
+
     </LinearLayout>
 
 </androidx.constraintlayout.widget.ConstraintLayout>

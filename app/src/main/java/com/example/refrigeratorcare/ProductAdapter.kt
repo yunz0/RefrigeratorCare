@@ -33,11 +33,11 @@ class ProductAdapter(
 
         holder.tvName.text = product.name
         holder.tvExpiryDate.text = product.expiryDate
-        holder.tvNum.text = "${product.quantity}개"
+        holder.tvNum.text = "/ ${product.quantity}개"
 
         holder.itemView.setOnClickListener {
             val intent = Intent(it.context, ActivityDetail::class.java)
-            intent.putExtra("product", product)
+            intent.putExtra("product_id", product.id)
             it.context.startActivity(intent)
         }
     }

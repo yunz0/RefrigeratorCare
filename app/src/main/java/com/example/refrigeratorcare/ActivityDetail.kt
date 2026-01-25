@@ -2,7 +2,9 @@ package com.example.refrigeratorcare
 
 import android.os.Bundle
 import android.view.View
+import android.widget.Button
 import android.widget.EditText
+import android.widget.TextView
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import com.example.refrigeratorcare.data.ProductDBHelper
@@ -10,17 +12,19 @@ import com.example.refrigeratorcare.util.DateUtils
 
 class ActivityDetail : AppCompatActivity() {
     private lateinit var dbHelper: ProductDBHelper
+    private lateinit var product: Product
+    private lateinit var btnBack: View
+    private lateinit var tvName : TextView
 
     private lateinit var edtDDay: EditText
     private lateinit var edtName: EditText
     private lateinit var edtExpiryDate: EditText
     private lateinit var edtNum: EditText
 
-    private lateinit var btnBack: View
-    private lateinit var btnDelete: View
-    private lateinit var btnSave: View
 
-    private lateinit var product: Product
+    private lateinit var btnDelete: Button
+    private lateinit var btnSave: Button
+
     private var isEditMode = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -30,10 +34,12 @@ class ActivityDetail : AppCompatActivity() {
         dbHelper = ProductDBHelper(this)
 
 
-        // view 연결 (XML에 실제 존재하는 id만)
+        // view 연결
         btnBack = findViewById(R.id.btn_back)
         btnDelete = findViewById(R.id.btn_delete)
         btnSave = findViewById(R.id.btn_save)
+
+        tvName = findViewById(R.id.tv_name)
 
         edtDDay = findViewById(R.id.edt_d_day)
         edtName = findViewById(R.id.edt_name)
@@ -41,7 +47,16 @@ class ActivityDetail : AppCompatActivity() {
         edtNum = findViewById(R.id.edt_num)
 
         // 데이터 받기
-        product = intent.getSerializableExtra("product") as Product
+        val productId = intent.getIntExtra("product_id", -1)
+        if (productId == -1) {
+            finish()
+            return
+        }
+
+        product = dbHelper.getProductById(productId) ?: run {
+            finish()
+            return
+        }
 
         bindProduct()
         setEditMode(false)
@@ -56,15 +71,18 @@ class ActivityDetail : AppCompatActivity() {
             if (!isEditMode) {
                 // 수정 모드
                 setEditMode(true)
+                btnSave.setText("저장하기")
             } else {
-                // 수정 완료
-                val updatedProduct = product.copy(
+                // 저장하기
+                val updated = product.copy(
                     name = edtName.text.toString(),
-                    expiryDate = edtExpiryDate.text.toString(),
-                    quantity = edtNum.text.toString().toInt()
+                    quantity = edtNum.text.toString().toIntOrNull() ?:product.quantity,
+                    expiryDate = edtExpiryDate.text.toString()
+
                 )
 
-                dbHelper.updateProduct(updatedProduct)
+                dbHelper.updateProduct(updated)
+                product = updated
                 finish()
 
             }
@@ -72,11 +90,17 @@ class ActivityDetail : AppCompatActivity() {
 
         // 삭제 버튼
         btnDelete.setOnClickListener {
-            showDeleteDialog()
+            if (!isEditMode) {
+                showDeleteDialog() //삭제하기
+            } else {
+                setEditMode(false)
+                bindProduct()
+            }
         }
     }
 
     private fun bindProduct() {
+        tvName.text = product.name
         edtDDay.setText(DateUtils.calculateDday(product.expiryDate))
         edtName.setText(product.name)
         edtExpiryDate.setText(product.expiryDate)
@@ -87,8 +111,34 @@ class ActivityDetail : AppCompatActivity() {
         isEditMode = enable
 
         edtName.isEnabled = enable
-        edtExpiryDate.isEnabled = enable
+        edtName.isFocusable = enable
+        edtName.isFocusableInTouchMode = enable
+
         edtNum.isEnabled = enable
+        edtNum.isFocusable = enable
+        edtNum.isFocusableInTouchMode = enable
+
+        edtExpiryDate.isEnabled = enable
+        edtExpiryDate.isFocusable = enable
+        edtExpiryDate.isFocusableInTouchMode = enable
+
+
+
+        btnSave.text = if (enable) "저장하기" else "수정하기"
+        btnDelete.text = if (enable) "취소하기" else "삭제하기"
+    }
+
+    private fun saveProduct(){
+        val updated = product.copy(
+            name = edtName.text.toString(),
+            quantity = edtNum.text.toString().toIntOrNull() ?:product.quantity,
+            expiryDate = edtExpiryDate.text.toString()
+        )
+        dbHelper.updateProduct(updated)
+        product = updated
+
+        setEditMode(false)
+        bindProduct()
     }
 
     private fun showDeleteDialog() {
