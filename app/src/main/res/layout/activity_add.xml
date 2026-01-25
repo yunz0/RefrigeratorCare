@@ -6,6 +6,7 @@
     android:orientation="vertical"
     android:background="@android:color/white">
 
+    <!-- 상단 바 -->
     <RelativeLayout
         android:id="@+id/topBar"
         android:layout_width="match_parent"
@@ -25,6 +26,7 @@
             android:textColor="@android:color/black" />
     </RelativeLayout>
 
+    <!-- 안내 문구 (패딩 축소) -->
     <TextView
         android:id="@+id/tv_guide"
         android:layout_width="match_parent"
@@ -32,18 +34,34 @@
         android:gravity="center"
         android:paddingTop="6dp"
         android:paddingBottom="6dp"
-        android:text="화면 중앙에 상품 정보를 맞춰주세요"
+        android:text="화면 중앙에 상품을 맞춰주세요"
         android:textColor="@android:color/black"
         android:textSize="13sp" />
 
-    <androidx.camera.view.PreviewView
-        android:id="@+id/viewFinder"
+    <!-- 카메라 자리 (높이/마진 축소) -->
+    <FrameLayout
+        android:id="@+id/cameraContainer"
         android:layout_width="match_parent"
-        android:layout_height="300dp"
+        android:layout_height="232dp"
         android:layout_marginStart="16dp"
         android:layout_marginEnd="16dp"
         android:layout_marginBottom="10dp"
-        android:background="@android:color/black" />
+        android:background="#D9D9D9">
+
+        <TextView
+            android:id="@+id/tv_cam_placeholder"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center"
+            android:text="캠"
+            android:textColor="@android:color/black"
+            android:textSize="18sp"
+            android:textStyle="bold" />
+    </FrameLayout>
+
+    <!-- 입력 폼 (height 고정 제거) -->
+
+    <!-- 버튼 영역 (패딩/높이 줄이고, 가운데 스페이서 높이 0으로) -->
 
     <LinearLayout
         android:id="@+id/form"
@@ -53,8 +71,9 @@
         android:paddingStart="16dp"
         android:paddingEnd="16dp">
 
+        <!-- 제품명 -->
         <TextView
-            android:id="@+id/tv_label_name"
+            android:id="@+id/edt_name"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:text="제품명"
@@ -76,8 +95,9 @@
             android:textColor="@android:color/black"
             android:textSize="14sp" />
 
+        <!-- 수량 -->
         <TextView
-            android:id="@+id/tv_label_num"
+            android:id="@+id/edt_num"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:text="수량"
@@ -99,8 +119,9 @@
             android:textColor="@android:color/black"
             android:textSize="14sp" />
 
+        <!-- 유통기한 -->
         <TextView
-            android:id="@+id/tv_label_expiry"
+            android:id="@+id/edt_expiry_date"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:text="유통기한"
@@ -130,6 +151,7 @@
         android:gravity="center_vertical"
         android:orientation="horizontal"
         android:paddingStart="16dp"
+        android:paddingTop="6dp"
         android:paddingEnd="16dp"
         android:paddingBottom="12dp">
 
