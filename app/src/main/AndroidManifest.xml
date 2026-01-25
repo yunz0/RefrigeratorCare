@@ -33,5 +33,9 @@
             android:name=".ActivityAdd"
             android:exported="false" />
 
+        <activity
+            android:name=".ActivityDetail"
+            android:exported="false" />
+
     </application>
 </manifest>
