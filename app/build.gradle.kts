@@ -36,6 +36,10 @@ android {
 }
 
 dependencies {
+    // Retrofit & Gson (JSON 파싱용)
+    implementation("com.squareup.retrofit2:retrofit:2.9.0")
+    implementation("com.squareup.retrofit2:converter-gson:2.9.0")
+
     // ML Kit 텍스트 인식 (한국어 포함)
     implementation("com.google.mlkit:text-recognition-korean:16.0.1")
     // ML Kit 바코드 인식

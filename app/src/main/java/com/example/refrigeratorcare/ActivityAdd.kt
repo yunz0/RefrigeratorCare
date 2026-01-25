@@ -1,5 +1,6 @@
 package com.example.refrigeratorcare
 
+import FoodApiResponse
 import android.Manifest
 import android.content.pm.PackageManager
 import android.os.Bundle
@@ -21,7 +22,11 @@ import java.util.concurrent.ExecutorService
 import java.util.concurrent.Executors
 import com.example.refrigeratorcare.util.DateUtils
 import com.example.refrigeratorcare.data.ProductDBHelper
-
+import retrofit2.Call
+import retrofit2.Callback
+import retrofit2.Response
+import retrofit2.Retrofit
+import retrofit2.converter.gson.GsonConverterFactory
 
 
 /**
@@ -179,9 +184,19 @@ class ActivityAdd : AppCompatActivity() {
         barcodeTask.addOnSuccessListener { barcodes ->
             for (barcode in barcodes) {
                 val barcodeValue = barcode.rawValue ?: continue
+
                 if (barcodeValue.isNotEmpty()) {
-                    runOnUiThread {
-                        if (edt_name.text.isEmpty()) edt_name.setText(barcodeValue)
+                    // 이미 상품명이 입력되어 있다면 중복 호출 방지
+                    if (edt_name.text.isEmpty()) {
+                        runOnUiThread {
+                            // 1. 우선 사용자에게 '찾는 중'임을 알림 (선택 사항)
+                            edt_name.setText("상품 정보를 가져오는 중...")
+
+                            // 2. API 호출 함수 실행 (바코드를 상품명으로 변환)
+                            fetchProductName(barcodeValue)
+                        }
+                        // 하나의 바코드만 처리하면 되므로 반복문 탈출
+                        break
                     }
                 }
             }
@@ -221,6 +236,37 @@ class ActivityAdd : AppCompatActivity() {
                 }
             }
         }
+    }
+
+    /**
+     * 식품안전나라 API를 호출하여 바코드 번호에 해당하는 제품명을 가져옴
+     * @param barcode 스캔된 바코드 문자열
+     */
+    private fun fetchProductName(barcode: String) {
+        val retrofit = Retrofit.Builder()
+            .baseUrl("http://openapi.foodsafetykorea.go.kr/")
+            .addConverterFactory(GsonConverterFactory.create())
+            .build()
+
+        val service = retrofit.create(FoodApiService::class.java)
+        val apiKey = "6905946c5e234e6a9f76" // TODO 본인의 인증키 입력
+
+        service.getProductByBarcode(key = apiKey, barcode = barcode)
+            .enqueue(object : Callback<FoodApiResponse> {
+                override fun onResponse(call: Call<FoodApiResponse>, response: Response<FoodApiResponse>) {
+                    if (response.isSuccessful) {
+                        val productInfo = response.body()?.C005?.row?.get(0)
+                        productInfo?.let {
+                            // 제품명을 입력창에 자동 입력!
+                            edt_name.setText(it.PRDLST_NM)
+                        }
+                    }
+                }
+
+                override fun onFailure(call: Call<FoodApiResponse>, t: Throwable) {
+                    Log.e("API_ERROR", t.message ?: "알 수 없는 에러")
+                }
+            })
     }
 
     /**
