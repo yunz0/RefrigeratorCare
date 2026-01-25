@@ -81,28 +81,35 @@ class ActivityAdd : AppCompatActivity() {
             val num = edt_num.text.toString().trim()
             val date = edt_expiry_date.text.toString().trim()
 
-            if (name.isNotEmpty() && num.isNotEmpty() && date.isNotEmpty()) {
-
-                val quantity = num.toInt()
-
-                val product = Product(
-                    name = name,
-                    expiryDate = date,
-                    quantity = quantity,
-                )
-
-                dbHelper.insertProduct(product)
-
-                Toast.makeText(
-                    this,
-                    "등록 성공: $name (${num}개)",
-                    Toast.LENGTH_SHORT
-                ).show()
-
-                finish()
-            } else {
+            // 1. 공백 체크
+            if (name.isEmpty() || num.isEmpty() || date.isEmpty()) {
                 Toast.makeText(this, "모든 정보를 입력해주세요.", Toast.LENGTH_SHORT).show()
+                return@setOnClickListener
             }
+
+            // 2. 유통기한 형식 체크 (YYYY.MM.DD)
+            // 숫지4개 . 숫자2개 . 숫자2개 인지 확인하는 정규식
+            val datePattern = Regex("""^\d{4}\.\d{2}\.\d{2}$""")
+
+            if (!date.matches(datePattern)) {
+                Toast.makeText(this, "유통기한 형식이 올바르지 않습니다.\n(예: 2026.01.25)", Toast.LENGTH_SHORT).show()
+                edt_expiry_date.requestFocus() // 입력창으로 포커스 이동
+                return@setOnClickListener
+            }
+
+            // 3. 모든 통과 후 저장 로직
+            val quantity = num.toIntOrNull() ?: 0 // 숫자가 아닐 경우 대비 안전하게 변환
+
+            val product = Product(
+                name = name,
+                expiryDate = date,
+                quantity = quantity
+            )
+
+            dbHelper.insertProduct(product)
+
+            Toast.makeText(this, "등록 성공: $name", Toast.LENGTH_SHORT).show()
+            finish()
         }
 
 
