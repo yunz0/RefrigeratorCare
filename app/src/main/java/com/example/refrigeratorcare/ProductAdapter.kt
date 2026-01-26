@@ -29,12 +29,14 @@ class ProductAdapter(
         val product = productList[position]
         val context = holder.itemView.context
 
+        holder.tvDDay.setTextColor(DateUtils.getDdayColor(context, product.expiryDate))
+
         // 텍스트와 색상을 DateUtils 하나로 해결
         holder.tvDDay.text = DateUtils.calculateDday(product.expiryDate)
         holder.tvDDay.setTextColor(DateUtils.getDdayColor(context, product.expiryDate))
 
         holder.tvName.text = product.name
-        holder.tvExpiryDate.text = product.expiryDate
+        holder.tvExpiryDate.text = "${product.expiryDate} 까지"
         holder.tvNum.text = "/ ${product.quantity}개"
 
         holder.itemView.setOnClickListener {
