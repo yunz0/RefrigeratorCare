@@ -115,20 +115,30 @@ class ActivityDetail : AppCompatActivity() {
     private fun setEditMode(enable: Boolean) {
         isEditMode = enable
 
-        edtName.isEnabled = enable
-        edtName.isFocusable = enable
-        edtName.isFocusableInTouchMode = enable
+        // 수정할 뷰 리스트
+        val targetViews = listOf(edtName, edtNum, edtExpiryDate)
 
-        edtNum.isEnabled = enable
-        edtNum.isFocusable = enable
-        edtNum.isFocusableInTouchMode = enable
+        targetViews.forEach { editText ->
+            editText.isEnabled = enable
+            editText.isFocusable = enable
+            editText.isFocusableInTouchMode = enable
 
-        edtExpiryDate.isEnabled = enable
-        edtExpiryDate.isFocusable = enable
-        edtExpiryDate.isFocusableInTouchMode = enable
+            // 텍스트 색상은 항상 진하게 유지 (enabled=false일 때 회색 방지)
+            editText.setTextColor(android.graphics.Color.parseColor("#212121"))
 
+            if (enable) {
+                // [수정 모드] 테두리 박스 표시 + 패딩 주기
+                editText.setBackgroundResource(android.R.drawable.editbox_background)
+                // 박스가 생기면 글자가 테두리에 붙으므로 여백 확보 (단위: px)
+                editText.setPadding(32, 0, 32, 0)
+            } else {
+                // [읽기 모드] 테두리 제거 + 패딩 제거
+                editText.background = null
+                editText.setPadding(0, 0, 0, 0)
+            }
+        }
 
-
+        // 버튼 텍스트 변경
         btnSave.text = if (enable) "저장하기" else "수정하기"
         btnDelete.text = if (enable) "취소하기" else "삭제하기"
     }
