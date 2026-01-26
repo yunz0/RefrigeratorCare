@@ -18,9 +18,9 @@
             android:id="@+id/tv_d_day"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text=""
+            android:text="D+1"
             android:textStyle="bold"
-            android:textSize="20sp"
+            android:textSize="24sp"
             app:layout_constraintTop_toTopOf="parent"
             app:layout_constraintEnd_toEndOf="parent"/>
 
@@ -29,9 +29,10 @@
             android:id="@+id/tv_name"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text=""
+            android:text="닭가슴살 소시지"
             android:textSize="15sp"
             android:textStyle="bold"
+            android:textColor="#000000"
             app:layout_constraintTop_toTopOf="parent"
             app:layout_constraintStart_toStartOf="parent"/>
 
@@ -40,7 +41,7 @@
             android:id="@+id/tv_num"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text=""
+            android:text=" / 2개"
             android:textSize="13sp"
             android:textColor="#666666"
             android:layout_marginStart="4dp"
@@ -52,7 +53,7 @@
             android:id="@+id/tv_expiry_date"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="2026.01.22"
+            android:text="2026.01.22 까지"
             android:textSize="12sp"
             android:textColor="#888888"
             android:layout_marginTop="6dp"

@@ -4,10 +4,11 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:padding="16dp"
-    android:fitsSystemWindows="true">
+    android:paddingLeft="32dp"
+    android:paddingRight="32dp"
+    android:paddingTop="20dp"
+    android:paddingBottom="20dp">
 
-    <!-- 상단 바 -->
     <ImageButton
         android:id="@+id/btn_back"
         android:layout_width="40dp"
@@ -21,31 +22,27 @@
     <TextView
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:text=""
-        android:id="@+id/tv_name"
+        android:text="닭가슴살 소시지"
+        android:textSize="16sp"
         android:textStyle="bold"
         app:layout_constraintStart_toEndOf="@id/btn_back"
         app:layout_constraintTop_toTopOf="@id/btn_back"
         app:layout_constraintBottom_toBottomOf="@id/btn_back"
-        android:layout_marginStart="8dp"/>
+        android:layout_marginStart="16dp"/> <EditText
+    android:id="@+id/edt_d_day"
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    android:text="D+1"
+    android:textSize="48sp"
+    android:textStyle="bold"
+    android:enabled="false"
+    android:focusable="false"
+    android:background="@null"
+    android:layout_marginTop="48dp"
+    app:layout_constraintTop_toBottomOf="@id/btn_back"
+    app:layout_constraintStart_toStartOf="parent"
+    app:layout_constraintEnd_toEndOf="parent"/>
 
-    <!-- D-DAY 크게 -->
-    <EditText
-        android:id="@+id/edt_d_day"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:text=""
-        android:textSize="28sp"
-        android:textStyle="bold"
-        android:enabled="false"
-        android:focusable="false"
-        android:background="@null"
-        android:layout_marginTop="32dp"
-        app:layout_constraintTop_toBottomOf="@id/btn_back"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"/>
-
-    <!-- 상품명 -->
     <TextView
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
@@ -66,7 +63,6 @@
         app:layout_constraintEnd_toEndOf="parent"
         android:layout_marginTop="56dp"/>
 
-    <!-- 수량 -->
     <TextView
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
@@ -87,7 +83,6 @@
         app:layout_constraintEnd_toEndOf="parent"
         android:layout_marginTop="40dp"/>
 
-    <!-- 유통기한 -->
     <TextView
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
@@ -108,7 +103,6 @@
         app:layout_constraintEnd_toEndOf="parent"
         android:layout_marginTop="40dp"/>
 
-    <!-- 하단 버튼 -->
     <LinearLayout
         android:layout_width="0dp"
         android:layout_height="wrap_content"
@@ -123,6 +117,7 @@
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
+            android:backgroundTint="#A6A6A6"
             android:text="취소하기"/>
 
         <Button
@@ -131,8 +126,8 @@
             android:layout_height="wrap_content"
             android:layout_weight="1"
             android:layout_marginStart="8dp"
-            android:text="수정하기"/>
-
+            android:backgroundTint="#53C14B"
+            android:text="저장하기"/>
     </LinearLayout>
 
 </androidx.constraintlayout.widget.ConstraintLayout>
