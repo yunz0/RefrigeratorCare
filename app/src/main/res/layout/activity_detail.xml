@@ -121,6 +121,7 @@
         <Button
             android:id="@+id/btn_delete"
             android:layout_width="0dp"
+            android:backgroundTint="#A6A6A6"
             android:layout_height="wrap_content"
             android:layout_weight="1"
             android:text="취소하기"/>
@@ -130,6 +131,7 @@
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
+            android:backgroundTint="#53C14B"
             android:layout_marginStart="8dp"
             android:text="수정하기"/>
 
