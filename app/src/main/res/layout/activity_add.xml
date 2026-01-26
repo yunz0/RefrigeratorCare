@@ -35,7 +35,7 @@
         android:layout_width="match_parent"
         android:layout_height="40dp"
         android:gravity="center"
-        android:text="카메라로 바코드와 유통기한을 자동으로 읽어올게요!"
+        android:text="카메라로 바코드와 유통기한을 비추면 자동으로 읽어올게요!"
         android:textColor="@android:color/black"
         android:textSize="13sp" />
 
