@@ -27,9 +27,11 @@ class ProductAdapter(
 
     override fun onBindViewHolder(holder: ProductViewHolder, position: Int) {
         val product = productList[position]
+        val context = holder.itemView.context
 
-        //  디데이 계산
+        // 텍스트와 색상을 DateUtils 하나로 해결
         holder.tvDDay.text = DateUtils.calculateDday(product.expiryDate)
+        holder.tvDDay.setTextColor(DateUtils.getDdayColor(context, product.expiryDate))
 
         holder.tvName.text = product.name
         holder.tvExpiryDate.text = product.expiryDate

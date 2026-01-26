@@ -102,6 +102,11 @@ class ActivityDetail : AppCompatActivity() {
     private fun bindProduct() {
         tvName.text = product.name
         edtDDay.setText(DateUtils.calculateDday(product.expiryDate))
+
+        // [추가] 디데이 색상 설정
+        val dDayColor = DateUtils.getDdayColor(this, product.expiryDate)
+        edtDDay.setTextColor(dDayColor)
+
         edtName.setText(product.name)
         edtExpiryDate.setText(product.expiryDate)
         edtNum.setText(product.quantity.toString())
