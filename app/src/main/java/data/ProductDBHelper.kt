@@ -53,9 +53,10 @@ class ProductDBHelper(context: Context) :
         val list = mutableListOf<Product>()
         val db = readableDatabase
         val cursor = db.rawQuery(
-            "SELECT * FROM $TABLE_PRODUCT",
+            "SELECT * FROM $TABLE_PRODUCT ORDER BY $COL_EXPIRY_DATE ASC",
             null
         )
+
 
         if (cursor.moveToFirst()) {
             do {
