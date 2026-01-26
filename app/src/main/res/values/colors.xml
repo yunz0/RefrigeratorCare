@@ -3,7 +3,7 @@
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
 
-    <!-- 디데이에 따른 컬러 지정 [기한만료, 위험(3일이내), 주의(7일 이내), 여유] -->
+    <!-- 디데이에 따른 컬러 지정 [기한만료, 주의(7일 이내), 여유] -->
     <color name="dday_expired">#C50000</color>
 
     <color name="dday_warning">#7E0000</color>
